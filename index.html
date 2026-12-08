@@ -1,69 +1,102 @@
-<!DOCTYPE html><html lang="en">
+<!DOCTYPE html>
+<html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>SignalMap | Smart Campus Connectivity</title>
-    <link rel="stylesheet" href="style.css">
-</head><body><header>
-    <h1>📡 SignalMap</h1>
-    <p>Smart Campus Connectivity Mapping System</p>
-</header><nav>
-    <a href="#home">Home</a>
-    <a href="#testing">Signal Test</a>
-    <a href="#map">Campus Map</a>
-    <a href="#report">Report Issue</a>
-    <a href="#dashboard">Dashboard</a>
-</nav><section id="home" class="hero">
-    <h2>Find the Dead Zones. Connect the Campus.</h2>
-    <p>Discover weak network areas and help improve campus connectivity.</p>
-    <a href="#testing" class="btn">Test Your Network</a>
-</section><section id="testing">
-    <h2>📶 Network Testing</h2>
-    <p>Check your current internet connectivity.</p>
-    <button onclick="testNetwork()">Start Network Test</button>
-    <div id="networkResult">Waiting for test...</div>
-</section><section id="map">
-    <h2>🗺️ Campus Connectivity Map</h2>
-    <p>Explore reported network conditions.</p>
-    <div id="campusMap"></div>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glassmorphism Login UI</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
 
-<link rel="stylesheet"
-href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css">
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      /* Modern hotel/bedroom backdrop to match the glass refraction vibe */
+      background: url('https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+      padding: 20px;
+    }
 
-<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
-</section><section id="report">
-    <h2>🚨 Report Weak Network</h2><input type="text" id="location" placeholder="Enter campus location">
+    /* Outer Glass Browser Frame */
+    .browser-window {
+      width: 100%;
+      max-width: 920px;
+      min-height: 600px;
+      border-radius: 22px;
+      background: rgba(28, 30, 36, 0.45);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
 
-<select id="signal">
-    <option value="">Select signal quality</option>
-    <option value="Good">Good</option>
-    <option value="Moderate">Moderate</option>
-    <option value="Poor">Poor</option>
-</select>
+    /* Browser Top Toolbar */
+    .browser-header {
+      height: 46px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 13px;
+    }
 
-<input type="text" id="provider" placeholder="Network provider">
+    .browser-controls-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
 
-<button onclick="submitReport()">Submit Report</button>
+    .traffic-lights {
+      display: flex;
+      gap: 7px;
+    }
 
-<p id="reportMessage"></p>
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+    .dot.red { background: #ff5f56; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #27c93f; }
 
-</section><section id="dashboard">
-    <h2>📊 Connectivity Dashboard</h2><div class="stats">
-    <div class="card">
-        <h3 id="totalReports">0</h3>
-        <p>Total Reports</p>
-    </div>
+    .nav-icons {
+      display: flex;
+      gap: 10px;
+      opacity: 0.7;
+      font-size: 14px;
+    }
 
-    <div class="card">
-        <h3 id="poorReports">0</h3>
-        <p>Poor Network Reports</p>
-    </div>
-</div>
+    .address-bar {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 4px 48px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.75);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
 
-<h3>Recent Reports</h3>
-<div id="reportsList"></div>
+    .browser-controls-right {
+      display: flex;
+      gap: 12px;
+      opacity: 0.7;
+    }
 
-</section><footer>
-    <p>SignalMap © 2026 | Building a Better Connected Campus</p>
-</footer><script src="script.js"></script></body>
-</html>
+    /* Main Content Area inside Browser */
+    .browser-body {
+      flex: 1;
+      display: flex;
