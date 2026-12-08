@@ -1,3 +1,4 @@
+Here is the complete second-page code (signalmap.login&signin.html) with the new-page redirect added after Create Account and Sign In succeed, while keeping the Invalid check on non-existent emails, fake domains, or invalid names.
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -383,6 +384,8 @@
 
   <script>
     const ACCOUNTS_KEY = "nexora_verified_accounts_v1";
+    const NEW_PAGE_URL = "newpage.html"; // Change to your 3rd page filename in the same GitHub folder
+
     const BLOCKED_DOMAINS = new Set([
       "example.com", "example.org", "example.net", "test.com", "fake.com",
       "invalid.com", "localhost", "mailinator.com", "tempmail.com",
@@ -526,68 +529,87 @@
       localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
     }
 
+    function openNewPage(userName, email) {
+      localStorage.setItem(
+        "nexora_active_session",
+        JSON.stringify({ name: userName, email, loggedInAt: new Date().toISOString() })
+      );
+      setTimeout(() => {
+        window.location.href = NEW_PAGE_URL;
+      }, 650);
+    }
+
     document.getElementById("authForm").addEventListener("submit", async (e) => {
       e.preventDefault();
       clearStatus();
+      submitBtn.disabled = true;
 
-      const emailCheck = await verifyExistingEmail(emailInput.value);
-      if (!emailCheck.ok) {
-        showStatus("invalid", `<strong>Invalid</strong> — ${emailCheck.reason}`);
-        return;
-      }
-
-      const password = passwordInput.value;
-      if (password.length < 6) {
-        showStatus("invalid", "<strong>Invalid</strong> — Password must be at least 6 characters long.");
-        return;
-      }
-
-      const accounts = loadAccounts();
-
-      if (mode === "create") {
-        const nameCheck = validateRealName(fullNameInput.value);
-        if (!nameCheck.ok) {
-          showStatus("invalid", `<strong>Invalid</strong> — ${nameCheck.reason}`);
+      try {
+        const emailCheck = await verifyExistingEmail(emailInput.value);
+        if (!emailCheck.ok) {
+          showStatus("invalid", `<strong>Invalid</strong> — ${emailCheck.reason}`);
           return;
         }
 
-        if (accounts[emailCheck.email]) {
-          showStatus("invalid", "<strong>Invalid</strong> — An account with this email already exists. Switch to Sign In.");
+        const password = passwordInput.value;
+        if (password.length < 6) {
+          showStatus("invalid", "<strong>Invalid</strong> — Password must be at least 6 characters long.");
           return;
         }
 
-        accounts[emailCheck.email] = {
-          name: nameCheck.value,
-          email: emailCheck.email,
-          password,
-          verifiedAt: new Date().toISOString()
-        };
-        saveAccounts(accounts);
+        const accounts = loadAccounts();
 
-        showStatus(
-          "valid",
-          `<strong>Account Created</strong> — Verified <strong>${nameCheck.value}</strong> (${emailCheck.email} • ${emailCheck.method}).`
-        );
-      } else {
-        const existing = accounts[emailCheck.email];
-        if (!existing) {
+        if (mode === "create") {
+          const nameCheck = validateRealName(fullNameInput.value);
+          if (!nameCheck.ok) {
+            showStatus("invalid", `<strong>Invalid</strong> — ${nameCheck.reason}`);
+            return;
+          }
+
+          if (accounts[emailCheck.email]) {
+            showStatus("invalid", "<strong>Invalid</strong> — An account with this email already exists. Switch to Sign In.");
+            return;
+          }
+
+          accounts[emailCheck.email] = {
+            name: nameCheck.value,
+            email: emailCheck.email,
+            password,
+            verifiedAt: new Date().toISOString()
+          };
+          saveAccounts(accounts);
+
           showStatus(
-            "invalid",
-            `<strong>Invalid</strong> — No registered profile found for <strong>${emailCheck.email}</strong>. Create an account first with a real name and email.`
+            "valid",
+            `<strong>Account Created</strong> — Verified <strong>${nameCheck.value}</strong> (${emailCheck.email} • ${emailCheck.method}). Opening new page...`
           );
-          return;
-        }
-        if (existing.password !== password) {
-          showStatus("invalid", "<strong>Invalid</strong> — Incorrect password for this email address.");
-          return;
-        }
+          openNewPage(nameCheck.value, emailCheck.email);
+        } else {
+          const existing = accounts[emailCheck.email];
+          if (!existing) {
+            showStatus(
+              "invalid",
+              `<strong>Invalid</strong> — No registered profile found for <strong>${emailCheck.email}</strong>. Create an account first with a real name and email.`
+            );
+            return;
+          }
+          if (existing.password !== password) {
+            showStatus("invalid", "<strong>Invalid</strong> — Incorrect password for this email address.");
+            return;
+          }
 
-        showStatus(
-          "valid",
-          `<strong>Signed In</strong> — Welcome back, <strong>${existing.name}</strong> (${emailCheck.email} • ${emailCheck.method}).`
-        );
+          showStatus(
+            "valid",
+            `<strong>Signed In</strong> — Welcome back, <strong>${existing.name}</strong> (${emailCheck.email} • ${emailCheck.method}). Opening new page...`
+          );
+          openNewPage(existing.name, emailCheck.email);
+        }
+      } finally {
+        submitBtn.disabled = false;
       }
     });
   </script>
 </body>
 </html>
+
+Just update const NEW_PAGE_URL = "newpage.html"; on line 253 to match your third page's exact filename in your GitHub repository.
