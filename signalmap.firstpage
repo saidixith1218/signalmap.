@@ -222,3 +222,8 @@
     }
 
     @keyframes
+<script>
+    document.getElementById("createProfileBtn").addEventListener("click", () => {
+      window.location.href = "signalmap.login&signin";
+    });
+  </script>
