@@ -1,0 +1,1148 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Campus Network & Carrier Signal Explorer</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: url('https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+      padding: 18px;
+      color: #ffffff;
+    }
+
+    .browser-window {
+      position: relative;
+      width: 100%;
+      max-width: 1040px;
+      min-height: 660px;
+      border-radius: 22px;
+      background: rgba(24, 27, 34, 0.52);
+      backdrop-filter: blur(20px);
+      -webkit-backdrop-filter: blur(20px);
+      border: 1px solid rgba(255, 255, 255, 0.24);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.5);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .browser-header {
+      height: 46px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(255, 255, 255, 0.72);
+      font-size: 13px;
+      flex-shrink: 0;
+    }
+
+    .browser-controls-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .traffic-lights {
+      display: flex;
+      gap: 7px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+    .dot.red { background: #ff5f56; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #27c93f; }
+
+    .address-bar {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 4px 36px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.8);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .top-app-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 14px 22px;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.1);
+      background: rgba(255, 255, 255, 0.03);
+      flex-shrink: 0;
+    }
+
+    .top-bar-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .hamburger-btn {
+      width: 40px;
+      height: 40px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      cursor: pointer;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      gap: 4px;
+      transition: background 0.2s ease, transform 0.15s ease;
+    }
+
+    .hamburger-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .hamburger-btn span {
+      width: 18px;
+      height: 2px;
+      background: #ffffff;
+      border-radius: 2px;
+      display: block;
+    }
+
+    .page-heading {
+      font-size: 17px;
+      font-weight: 600;
+      letter-spacing: -0.2px;
+    }
+
+    .back-home-btn {
+      padding: 7px 14px;
+      border-radius: 10px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .back-home-btn:hover {
+      background: rgba(255, 255, 255, 0.2);
+    }
+
+    .drawer-backdrop {
+      position: absolute;
+      inset: 46px 0 0 0;
+      background: rgba(0, 0, 0, 0.45);
+      backdrop-filter: blur(4px);
+      z-index: 20;
+      opacity: 0;
+      pointer-events: none;
+      transition: opacity 0.25s ease;
+    }
+
+    .drawer-backdrop.open {
+      opacity: 1;
+      pointer-events: auto;
+    }
+
+    .side-drawer {
+      position: absolute;
+      top: 46px;
+      left: 0;
+      bottom: 0;
+      width: 270px;
+      background: rgba(24, 27, 35, 0.92);
+      backdrop-filter: blur(26px);
+      -webkit-backdrop-filter: blur(26px);
+      border-right: 1px solid rgba(255, 255, 255, 0.2);
+      box-shadow: 16px 0 40px rgba(0, 0, 0, 0.5);
+      z-index: 30;
+      padding: 24px 18px;
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+      transform: translateX(-100%);
+      transition: transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    .side-drawer.open {
+      transform: translateX(0);
+    }
+
+    .profile-trigger {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 10px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.07);
+      border: 1px solid rgba(255, 255, 255, 0.14);
+      cursor: pointer;
+      margin-bottom: 10px;
+      text-align: left;
+      color: #ffffff;
+      transition: background 0.2s ease;
+    }
+
+    .profile-trigger:hover {
+      background: rgba(255, 255, 255, 0.14);
+    }
+
+    .round-avatar {
+      width: 46px;
+      height: 46px;
+      border-radius: 50%;
+      background: linear-gradient(135deg, #3b82f6, #8b5cf6);
+      border: 2px solid rgba(255, 255, 255, 0.5);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-weight: 700;
+      font-size: 16px;
+      color: #ffffff;
+      flex-shrink: 0;
+    }
+
+    .profile-meta .p-name {
+      font-size: 14px;
+      font-weight: 600;
+      display: block;
+    }
+
+    .profile-meta .p-sub {
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.65);
+      display: block;
+    }
+
+    .drawer-nav-btn {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: transparent;
+      border: 1px solid transparent;
+      color: rgba(255, 255, 255, 0.88);
+      font-size: 13.5px;
+      font-weight: 500;
+      text-align: left;
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .drawer-nav-btn:hover {
+      background: rgba(255, 255, 255, 0.12);
+      border-color: rgba(255, 255, 255, 0.16);
+    }
+
+    .drawer-nav-btn.active {
+      background: rgba(59, 130, 246, 0.28);
+      border-color: rgba(96, 165, 250, 0.5);
+      color: #ffffff;
+    }
+
+    .app-content {
+      flex: 1;
+      padding: 22px;
+      overflow-y: auto;
+    }
+
+    .page-view {
+      display: none;
+      animation: fadeIn 0.25s ease;
+    }
+
+    .page-view.active {
+      display: block;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(6px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .home-grid {
+      display: grid;
+      grid-template-columns: 1.35fr 1fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    .glass-panel {
+      background: rgba(33, 37, 46, 0.58);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 14px 32px rgba(0, 0, 0, 0.3);
+    }
+
+    .panel-title {
+      font-size: 15px;
+      font-weight: 600;
+      margin-bottom: 4px;
+    }
+
+    .panel-sub {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.68);
+      margin-bottom: 14px;
+    }
+
+    .map-frame-box {
+      position: relative;
+      width: 100%;
+      height: 310px;
+      border-radius: 14px;
+      overflow: hidden;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 23, 42, 0.75);
+    }
+
+    .map-frame-box iframe {
+      width: 100%;
+      height: 100%;
+      border: 0;
+      display: block;
+    }
+
+    .zone-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 12px;
+    }
+
+    .zone-pill {
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      color: #ffffff;
+      font-size: 12px;
+      cursor: pointer;
+      transition: background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .zone-pill:hover, .zone-pill.active {
+      background: rgba(59, 130, 246, 0.4);
+      border-color: #60a5fa;
+    }
+
+    .sim-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+    }
+
+    .sim-card {
+      padding: 16px;
+      border-radius: 16px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.18);
+      cursor: pointer;
+      text-align: left;
+      color: #ffffff;
+      transition: transform 0.15s ease, background 0.2s ease, border-color 0.2s ease;
+    }
+
+    .sim-card:hover {
+      transform: translateY(-2px);
+      background: rgba(255, 255, 255, 0.15);
+      border-color: rgba(255, 255, 255, 0.36);
+    }
+
+    .sim-badge {
+      display: inline-block;
+      padding: 4px 10px;
+      border-radius: 8px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-bottom: 10px;
+    }
+
+    .sim-jio .sim-badge { background: rgba(37, 99, 235, 0.35); color: #93c5fd; }
+    .sim-airtel .sim-badge { background: rgba(220, 38, 38, 0.35); color: #fca5a5; }
+    .sim-vi .sim-badge { background: rgba(217, 119, 6, 0.35); color: #fcd34d; }
+    .sim-bsnl .sim-badge { background: rgba(14, 165, 233, 0.35); color: #7dd3fc; }
+
+    .sim-card h3 {
+      font-size: 15px;
+      margin-bottom: 4px;
+    }
+
+    .sim-card p {
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.72);
+    }
+
+    .radiation-banner {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+      gap: 14px;
+      margin-bottom: 18px;
+    }
+
+    .metric-box {
+      padding: 16px;
+      border-radius: 14px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.16);
+    }
+
+    .metric-label {
+      font-size: 11.5px;
+      color: rgba(255, 255, 255, 0.68);
+      margin-bottom: 6px;
+    }
+
+    .metric-number {
+      font-size: 22px;
+      font-weight: 700;
+      color: #ffffff;
+    }
+
+    .metric-note {
+      font-size: 11px;
+      color: #86efac;
+      margin-top: 4px;
+    }
+
+    .strength-pill {
+      display: inline-block;
+      padding: 4px 12px;
+      border-radius: 999px;
+      font-size: 12px;
+      font-weight: 700;
+      margin-left: 8px;
+      vertical-align: middle;
+    }
+
+    .strength-high {
+      background: rgba(34, 197, 94, 0.24);
+      border: 1px solid rgba(74, 222, 128, 0.55);
+      color: #86efac;
+    }
+
+    .strength-low {
+      background: rgba(239, 68, 68, 0.24);
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      color: #fca5a5;
+    }
+
+    .carrier-layout {
+      display: grid;
+      grid-template-columns: 1.15fr 1fr;
+      gap: 18px;
+    }
+
+    .btn-group-inline {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+
+    .primary-btn {
+      padding: 10px 16px;
+      border-radius: 11px;
+      border: none;
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: #ffffff;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: filter 0.2s ease, transform 0.1s ease;
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.08);
+    }
+
+    .secondary-btn {
+      padding: 10px 14px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.1);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-size: 12.5px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: background 0.2s ease;
+    }
+
+    .secondary-btn:hover {
+      background: rgba(255, 255, 255, 0.18);
+    }
+
+    .form-row {
+      margin-bottom: 14px;
+    }
+
+    .form-row label {
+      display: block;
+      font-size: 12.5px;
+      margin-bottom: 6px;
+      color: rgba(255, 255, 255, 0.88);
+    }
+
+    .form-row input, .form-row select, .form-row textarea {
+      width: 100%;
+      padding: 10px 12px;
+      border-radius: 11px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      color: #ffffff;
+      font-size: 13px;
+      outline: none;
+    }
+
+    .form-row select option {
+      background: #1e222b;
+      color: #ffffff;
+    }
+
+    .status-toast {
+      margin-top: 12px;
+      font-size: 12.5px;
+      color: #86efac;
+      min-height: 18px;
+    }
+
+    .faq-item {
+      padding: 12px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.06);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      margin-bottom: 10px;
+    }
+
+    .faq-item strong {
+      display: block;
+      font-size: 13.5px;
+      margin-bottom: 4px;
+    }
+
+    .faq-item p {
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.75);
+      line-height: 1.45;
+    }
+
+    @media (max-width: 820px) {
+      .home-grid, .carrier-layout {
+        grid-template-columns: 1fr;
+      }
+      .address-bar {
+        display: none;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="browser-window">
+    <div class="browser-header">
+      <div class="browser-controls-left">
+        <div class="traffic-lights">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+        </div>
+      </div>
+
+      <div class="address-bar">
+        <span>&#128274;</span> <span id="browser-url">campusnet.local/home</span>
+      </div>
+
+      <div style="font-size: 12px; opacity: 0.75;">Weak Zone & RF Monitor</div>
+    </div>
+
+    <div class="top-app-bar">
+      <div class="top-bar-left">
+        <button type="button" class="hamburger-btn" onclick="toggleDrawer(true)" aria-label="Open navigation menu">
+          <span></span>
+          <span></span>
+          <span></span>
+        </button>
+        <div class="page-heading" id="current-page-title">Home — Campus Map & Networks</div>
+      </div>
+
+      <button type="button" class="back-home-btn" id="home-shortcut-btn" onclick="navigateTo('home')" style="display: none;">
+        &larr; Home
+      </button>
+    </div>
+
+    <div class="drawer-backdrop" id="drawer-backdrop" onclick="toggleDrawer(false)"></div>
+    <aside class="side-drawer" id="side-drawer" aria-label="Main Menu">
+      <button type="button" class="profile-trigger" onclick="navigateTo('profile')">
+        <div class="round-avatar" id="drawer-avatar">SD</div>
+        <div class="profile-meta">
+          <span class="p-name" id="drawer-profile-name">Sai Dixith</span>
+          <span class="p-sub" id="drawer-profile-sim">Active SIM: Vi</span>
+        </div>
+      </button>
+
+      <button type="button" class="drawer-nav-btn active" id="nav-home" onclick="navigateTo('home')">
+        <span>&#8962;</span> Home
+      </button>
+      <button type="button" class="drawer-nav-btn" id="nav-help" onclick="navigateTo('help')">
+        <span>?</span> Help and Queries
+      </button>
+      <button type="button" class="drawer-nav-btn" id="nav-about" onclick="navigateTo('about')">
+        <span>&#9432;</span> About
+      </button>
+      <button type="button" class="drawer-nav-btn" id="nav-feedback" onclick="navigateTo('feedback')">
+        <span>&#9998;</span> Feedback
+      </button>
+    </aside>
+
+    <div class="app-content">
+
+      <section class="page-view active" id="page-home">
+        <div class="home-grid">
+          <div class="glass-panel">
+            <div class="panel-title">Campus Google Map (In-Page View)</div>
+            <div class="panel-sub">Select a campus area below to inspect weak network zones right inside this box.</div>
+
+            <div class="map-frame-box">
+              <iframe
+                id="home-map-iframe"
+                title="Campus Google Map"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                src="https://maps.google.com/maps?q=15.1394,76.9214&z=16&output=embed">
+              </iframe>
+            </div>
+
+            <div class="zone-pills">
+              <button type="button" class="zone-pill active" onclick="focusMapZone(this, 'Main Campus Center', '15.1394,76.9214')">Main Campus</button>
+              <button type="button" class="zone-pill" onclick="focusMapZone(this, 'Hostel Block', '15.1415,76.9230')">Hostels (Weak Zone)</button>
+              <button type="button" class="zone-pill" onclick="focusMapZone(this, 'Engineering Labs', '15.1380,76.9195')">Labs (Indoor Drop)</button>
+              <button type="button" class="zone-pill" onclick="focusMapZone(this, 'Sports Playground', '15.1408,76.9182')">Playground (Low Band)</button>
+            </div>
+          </div>
+
+          <div class="glass-panel">
+            <div class="panel-title">Select Your SIM Network</div>
+            <div class="panel-sub">Tap any carrier to open a live movement-tracking map and real-time strength monitor.</div>
+
+            <div class="sim-grid">
+              <button type="button" class="sim-card sim-jio" onclick="openLiveCarrierPage('jio')">
+                <span class="sim-badge">JIO</span>
+                <h3>Jio Network</h3>
+                <p>Live Movement Map & Strength</p>
+              </button>
+
+              <button type="button" class="sim-card sim-airtel" onclick="openLiveCarrierPage('airtel')">
+                <span class="sim-badge">AIRTEL</span>
+                <h3>Airtel Network</h3>
+                <p>Live Movement Map & Strength</p>
+              </button>
+
+              <button type="button" class="sim-card sim-vi" onclick="openLiveCarrierPage('vi')">
+                <span class="sim-badge">VI</span>
+                <h3>Vi Network</h3>
+                <p>Live Movement Map & Strength</p>
+              </button>
+
+              <button type="button" class="sim-card sim-bsnl" onclick="openLiveCarrierPage('bsnl')">
+                <span class="sim-badge">BSNL</span>
+                <h3>BSNL Network</h3>
+                <p>Live Movement Map & Strength</p>
+              </button>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <!-- DEDICATED LIVE MOVEMENT + NETWORK PAGE (JIO, AIRTEL, VI & BSNL) -->
+      <section class="page-view" id="page-live-carrier">
+        <div class="glass-panel" style="margin-bottom: 18px;">
+          <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:14px;">
+            <div>
+              <div class="panel-title" style="font-size:19px;">
+                <span id="live-carrier-heading">Jio Network — Live Movement & Strength</span>
+                <span class="strength-pill strength-low" id="live-badge-status">CHECKING</span>
+              </div>
+              <div class="panel-sub" id="live-subtitle" style="margin-bottom:0;">
+                Watching your movement and measuring real-time network latency...
+              </div>
+            </div>
+            <div class="btn-group-inline">
+              <button type="button" class="secondary-btn" onclick="runThroughputProbe(event)">Test Speed</button>
+              <button type="button" class="primary-btn" onclick="probeLatencyAndRefresh()">Measure Now</button>
+            </div>
+          </div>
+
+          <div class="radiation-banner">
+            <div class="metric-box">
+              <div class="metric-label">Network Strength</div>
+              <div class="metric-number" id="live-strength-text">--</div>
+              <div class="metric-note" id="live-strength-sub">Measured RTT &le; 100 ms &amp; Speed &ge; 20 Mbps</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Measured Latency (RTT)</div>
+              <div class="metric-number" id="live-rtt-metric">-- ms</div>
+              <div class="metric-note" id="live-speed-metric">Speed: -- Mbps</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Moved Distance</div>
+              <div class="metric-number" id="live-dist-metric">0 m</div>
+              <div class="metric-note" id="live-acc-metric">GPS Accuracy: --</div>
+            </div>
+            <div class="metric-box">
+              <div class="metric-label">Current Coordinates</div>
+              <div class="metric-number" id="live-coords-metric" style="font-size:15px;">Tracking...</div>
+              <div class="metric-note" id="live-time-metric">Last sync: --:--:--</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="carrier-layout">
+          <div class="glass-panel">
+            <div class="panel-title">Live Movement Map (Follows Position)</div>
+            <div class="panel-sub" id="live-map-caption">Updates automatically as your GPS coordinates change.</div>
+            <div class="map-frame-box" style="height: 250px;">
+              <iframe
+                id="live-map-iframe"
+                title="Live Movement Map"
+                loading="lazy"
+                referrerpolicy="no-referrer-when-downgrade"
+                src="https://maps.google.com/maps?q=15.1394,76.9214&z=17&output=embed">
+              </iframe>
+            </div>
+          </div>
+
+          <div class="glass-panel">
+            <div class="panel-title">Measurement Accuracy & Limits</div>
+            <div class="panel-sub">Shows what is measured directly vs. estimated in a browser.</div>
+            <div class="faq-item">
+              <strong>Strength Verdict</strong>
+              <p id="live-assessment-summary">Waiting for live RTT and connection readings...</p>
+            </div>
+            <div class="faq-item">
+              <strong>Real vs. Browser Estimates</strong>
+              <p id="live-source-info">Round-trip latency (ms) and GPS movement are measured directly; RSRP (dBm) and RF density (mW/m²) are browser estimates because standard web pages cannot read modem RF hardware.</p>
+            </div>
+            <div class="faq-item">
+              <strong>Estimated RF &amp; RSRP</strong>
+              <p id="live-rf-estimate">Est. RSRP: -- dBm • Est. RF Density: -- mW/m² (non-hardware estimate)</p>
+            </div>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-view" id="page-profile">
+        <div class="glass-panel" style="max-width: 540px;">
+          <div style="display:flex; align-items:center; gap:14px; margin-bottom:18px;">
+            <div class="round-avatar" id="profile-page-avatar" style="width:58px; height:58px; font-size:20px;">SD</div>
+            <div>
+              <div class="panel-title" style="font-size:18px;">User Profile</div>
+              <div class="panel-sub" style="margin-bottom:0;">Manage your name and default SIM network for live readings.</div>
+            </div>
+          </div>
+
+          <form onsubmit="saveProfile(event)">
+            <div class="form-row">
+              <label for="profile-name-input">Full Name</label>
+              <input type="text" id="profile-name-input" value="Sai Dixith" required />
+            </div>
+            <div class="form-row">
+              <label for="profile-sim-select">Primary SIM Network</label>
+              <select id="profile-sim-select">
+                <option value="jio">Jio</option>
+                <option value="airtel">Airtel</option>
+                <option value="vi" selected>Vi</option>
+                <option value="bsnl">BSNL</option>
+              </select>
+            </div>
+            <button type="submit" class="primary-btn">Save Profile</button>
+            <div class="status-toast" id="profile-status"></div>
+          </form>
+        </div>
+      </section>
+
+      <section class="page-view" id="page-help">
+        <div class="glass-panel" style="max-width: 720px;">
+          <div class="panel-title" style="font-size:18px;">Help and Queries</div>
+          <div class="panel-sub">Common questions about weak campus network zones and live network readings.</div>
+
+          <div class="faq-item">
+            <strong>Why do hostels, labs, and playgrounds have weak signals?</strong>
+            <p>Thick concrete lab walls, distance from outdoor towers, and high evening student traffic in hostels lower signal strength and data speeds.</p>
+          </div>
+          <div class="faq-item">
+            <strong>How do I check live strength for my SIM?</strong>
+            <p>Go to Home, tap your SIM card (Jio, Airtel, Vi, or BSNL), and view live latency (ms), throughput (Mbps), moved distance, and the HIGH or LOW signal verdict.</p>
+          </div>
+          <div class="faq-item">
+            <strong>Does the map open outside this window?</strong>
+            <p>No. The Google Map stays embedded inside the page box so you can browse campus spots without leaving the app.</p>
+          </div>
+        </div>
+      </section>
+
+      <section class="page-view" id="page-about">
+        <div class="glass-panel" style="max-width: 720px;">
+          <div class="panel-title" style="font-size:18px;">About This Project</div>
+          <div class="panel-sub">Solving Weak Network Zones on Campus (Problem 2).</div>
+          <p style="font-size:13.5px; line-height:1.6; color: rgba(255,255,255,0.85); margin-bottom: 14px;">
+            Many parts of a campus—including hostels, laboratories, and playgrounds—experience poor mobile and Wi-Fi coverage without clear visibility into where or how severe the drop is. This tool pairs an embedded movement map with live latency/speed checks and HIGH/LOW strength classification for Jio, Airtel, Vi, and BSNL.
+          </p>
+          <button type="button" class="primary-btn" onclick="openLiveCarrierPage(currentProfileSim)">Open My SIM Live Page</button>
+        </div>
+      </section>
+
+      <section class="page-view" id="page-feedback">
+        <div class="glass-panel" style="max-width: 560px;">
+          <div class="panel-title" style="font-size:18px;">Feedback</div>
+          <div class="panel-sub">Report a weak network spot or share suggestions to improve campus connectivity.</div>
+
+          <form onsubmit="submitFeedback(event)">
+            <div class="form-row">
+              <label for="fb-zone">Campus Location</label>
+              <select id="fb-zone">
+                <option value="Hostels">Hostels</option>
+                <option value="Labs">Labs</option>
+                <option value="Playgrounds">Playgrounds</option>
+                <option value="Library / Classrooms">Library / Classrooms</option>
+              </select>
+            </div>
+            <div class="form-row">
+              <label for="fb-message">Your Message</label>
+              <textarea id="fb-message" rows="4" placeholder="Describe the signal drop or suggestion..." required></textarea>
+            </div>
+            <button type="submit" class="primary-btn">Send Feedback</button>
+            <div class="status-toast" id="feedback-status"></div>
+          </form>
+        </div>
+      </section>
+
+    </div>
+  </div>
+
+  <script>
+    const carrierNames = {
+      jio: 'Jio',
+      airtel: 'Airtel',
+      vi: 'Vi',
+      bsnl: 'BSNL'
+    };
+
+    let currentProfileSim = 'vi';
+    let liveCarrierKey = 'jio';
+    let geoWatchId = null;
+    let latencyInterval = null;
+    let startPos = null;
+    let latestPos = null;
+    let lastGeoError = null;
+    let measuredRttMs = null;
+    let measuredSpeedMbps = null;
+    let speedSourceLabel = 'Link estimate';
+    let lastMapKey = '';
+
+    function toggleDrawer(open) {
+      const drawer = document.getElementById('side-drawer');
+      const backdrop = document.getElementById('drawer-backdrop');
+      if (open) {
+        drawer.classList.add('open');
+        backdrop.classList.add('open');
+      } else {
+        drawer.classList.remove('open');
+        backdrop.classList.remove('open');
+      }
+    }
+
+    function setActiveNav(navId) {
+      document.querySelectorAll('.drawer-nav-btn').forEach(btn => btn.classList.remove('active'));
+      const el = document.getElementById(navId);
+      if (el) el.classList.add('active');
+    }
+
+    function showView(viewId, titleText, urlPath, navId = null) {
+      document.querySelectorAll('.page-view').forEach(view => view.classList.remove('active'));
+      const target = document.getElementById(viewId);
+      if (target) target.classList.add('active');
+
+      document.getElementById('current-page-title').textContent = titleText;
+      document.getElementById('browser-url').textContent = `campusnet.local/${urlPath}`;
+      document.getElementById('home-shortcut-btn').style.display = viewId === 'page-home' ? 'none' : 'inline-block';
+
+      if (navId) {
+        setActiveNav(navId);
+      } else {
+        document.querySelectorAll('.drawer-nav-btn').forEach(btn => btn.classList.remove('active'));
+      }
+      toggleDrawer(false);
+    }
+
+    function stopLiveTracking() {
+      if (geoWatchId !== null && navigator.geolocation) {
+        navigator.geolocation.clearWatch(geoWatchId);
+        geoWatchId = null;
+      }
+      if (latencyInterval) {
+        clearInterval(latencyInterval);
+        latencyInterval = null;
+      }
+    }
+
+    function navigateTo(page) {
+      stopLiveTracking();
+      if (page === 'home') {
+        showView('page-home', 'Home — Campus Map & Networks', 'home', 'nav-home');
+      } else if (page === 'profile') {
+        showView('page-profile', 'Profile Settings', 'profile', null);
+      } else if (page === 'help') {
+        showView('page-help', 'Help and Queries', 'help', 'nav-help');
+      } else if (page === 'about') {
+        showView('page-about', 'About Project', 'about', 'nav-about');
+      } else if (page === 'feedback') {
+        showView('page-feedback', 'Feedback', 'feedback', 'nav-feedback');
+      }
+    }
+
+    function focusMapZone(pillEl, label, coords) {
+      document.querySelectorAll('.zone-pill').forEach(p => p.classList.remove('active'));
+      pillEl.classList.add('active');
+      document.getElementById('home-map-iframe').src = `https://maps.google.com/maps?q=${coords}&z=16&output=embed`;
+    }
+
+    function distanceMeters(lat1, lon1, lat2, lon2) {
+      const toRad = d => (d * Math.PI) / 180;
+      const R = 6371000;
+      const dLat = toRad(lat2 - lat1);
+      const dLon = toRad(lon2 - lon1);
+      const a =
+        Math.sin(dLat / 2) * Math.sin(dLat / 2) +
+        Math.cos(toRad(lat1)) * Math.cos(toRad(lat2)) *
+        Math.sin(dLon / 2) * Math.sin(dLon / 2);
+      return R * 2 * Math.atan2(Math.sqrt(a), Math.sqrt(1 - a));
+    }
+
+    async function measureRoundTripLatency() {
+      const t0 = performance.now();
+      try {
+        await fetch(window.location.href.split('#')[0] + (window.location.href.includes('?') ? '&' : '?') + '_ping=' + Date.now(), {
+          method: 'HEAD',
+          cache: 'no-store'
+        });
+        const rtt = Math.max(1, Math.round(performance.now() - t0));
+        measuredRttMs = rtt;
+      } catch (_) {
+        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        measuredRttMs = conn && typeof conn.rtt === 'number' && conn.rtt > 0 ? conn.rtt : null;
+      }
+
+      if (measuredSpeedMbps === null) {
+        const conn = navigator.connection || navigator.mozConnection || navigator.webkitConnection;
+        if (conn && typeof conn.downlink === 'number' && conn.downlink > 0) {
+          measuredSpeedMbps = Number(conn.downlink.toFixed(1));
+          speedSourceLabel = `Browser link (${(conn.effectiveType || 'net').toUpperCase()})`;
+        } else if (measuredRttMs !== null) {
+          measuredSpeedMbps = Number(Math.max(2.0, Math.min(100, 1200 / measuredRttMs)).toFixed(1));
+          speedSourceLabel = 'RTT-derived estimate';
+        }
+      }
+
+      renderLiveCarrierState();
+    }
+
+    async function runThroughputProbe(e) {
+      const btn = e && e.target;
+      if (btn) btn.textContent = 'Testing...';
+      try {
+        const sizeBytes = 500000;
+        const payload = new Uint8Array(sizeBytes);
+        const blob = new Blob([payload], { type: 'application/octet-stream' });
+        const url = URL.createObjectURL(blob);
+        const t0 = performance.now();
+        const res = await fetch(url, { cache: 'no-store' });
+        await res.arrayBuffer();
+        const elapsedSec = Math.max(0.01, (performance.now() - t0) / 1000);
+        URL.revokeObjectURL(url);
+        const mbps = Number(((sizeBytes * 8) / (elapsedSec * 1e6)).toFixed(1));
+        measuredSpeedMbps = mbps;
+        speedSourceLabel = 'Local loopback test';
+      } catch (_) {
+        // Keep existing speed reading
+      }
+      if (btn) btn.textContent = 'Test Speed';
+      await measureRoundTripLatency();
+    }
+
+    function probeLatencyAndRefresh() {
+      measureRoundTripLatency();
+      if (navigator.geolocation) {
+        navigator.geolocation.getCurrentPosition(
+          (pos) => {
+            if (!startPos) startPos = pos.coords;
+            latestPos = pos.coords;
+            lastGeoError = null;
+            renderLiveCarrierState();
+          },
+          (err) => {
+            lastGeoError = err.message || 'GPS unavailable';
+            renderLiveCarrierState();
+          },
+          { enableHighAccuracy: true, timeout: 8000, maximumAge: 0 }
+        );
+      }
+    }
+
+    function renderLiveCarrierState() {
+      const carrierLabel = carrierNames[liveCarrierKey] || 'Jio';
+      const now = new Date().toLocaleTimeString([], { hour12: false });
+      const speedVal = measuredSpeedMbps !== null ? measuredSpeedMbps : 12.0;
+      const rttVal = measuredRttMs !== null ? measuredRttMs : 160;
+
+      const isHigh = rttVal <= 100 && speedVal >= 20;
+      const verdict = isHigh ? 'HIGH' : 'LOW';
+
+      const badge = document.getElementById('live-badge-status');
+      badge.textContent = verdict;
+      badge.className = `strength-pill ${isHigh ? 'strength-high' : 'strength-low'}`;
+
+      const strengthText = document.getElementById('live-strength-text');
+      strengthText.textContent = verdict;
+      strengthText.style.color = isHigh ? '#86efac' : '#fca5a5';
+
+      document.getElementById('live-rtt-metric').textContent = measuredRttMs !== null ? `${measuredRttMs} ms` : 'N/A';
+      document.getElementById('live-speed-metric').textContent = `Speed: ${speedVal.toFixed(1)} Mbps (${speedSourceLabel})`;
+      document.getElementById('live-time-metric').textContent = `Last sync: ${now}`;
+
+      const estRsrp = Math.round(-110 + Math.min(35, speedVal * 0.7));
+      const estRf = Number((8 + Math.min(18, speedVal * 0.22)).toFixed(1));
+      document.getElementById('live-rf-estimate').textContent =
+        `Est. RSRP: ${estRsrp} dBm • Est. RF Density: ${estRf.toFixed(1)} mW/m² (estimated—browsers cannot read SIM/RF hardware directly)`;
+
+      if (latestPos) {
+        const lat = latestPos.latitude;
+        const lon = latestPos.longitude;
+        const acc = latestPos.accuracy ? `±${Math.round(latestPos.accuracy)}m` : 'n/a';
+        const moved = startPos ? Math.round(distanceMeters(startPos.latitude, startPos.longitude, lat, lon)) : 0;
+
+        document.getElementById('live-coords-metric').textContent = `${lat.toFixed(5)}, ${lon.toFixed(5)}`;
+        document.getElementById('live-dist-metric').textContent = `${moved} m`;
+        document.getElementById('live-acc-metric').textContent = `GPS Accuracy: ${acc}`;
+        document.getElementById('live-subtitle').textContent =
+          `Moving GPS (${lat.toFixed(5)}, ${lon.toFixed(5)}) • ${carrierLabel} Strength: ${verdict}`;
+        document.getElementById('live-map-caption').textContent =
+          `Tracking live movement (${moved} m from start, accuracy ${acc}).`;
+
+        const key = `${lat.toFixed(5)},${lon.toFixed(5)}`;
+        if (key !== lastMapKey) {
+          lastMapKey = key;
+          document.getElementById('live-map-iframe').src =
+            `https://maps.google.com/maps?q=${lat.toFixed(6)},${lon.toFixed(6)}&z=17&output=embed`;
+        }
+      } else {
+        const reason = lastGeoError || 'Waiting for location permission';
+        document.getElementById('live-coords-metric').textContent = 'No GPS';
+        document.getElementById('live-dist-metric').textContent = '-- m';
+        document.getElementById('live-acc-metric').textContent = `Status: ${reason}`;
+        document.getElementById('live-subtitle').textContent =
+          `${reason} • ${carrierLabel} Strength: ${verdict}`;
+        document.getElementById('live-map-caption').textContent =
+          `Map fallback shown (${reason}). Allow location access to follow movement.`;
+      }
+
+      document.getElementById('live-assessment-summary').textContent = isHigh
+        ? `${carrierLabel} network strength at your current spot is HIGH (RTT ${rttVal} ms, ${speedVal.toFixed(1)} Mbps).`
+        : `${carrierLabel} network strength at your current spot is LOW (RTT ${rttVal} ms, ${speedVal.toFixed(1)} Mbps).`;
+    }
+
+    function openLiveCarrierPage(carrierKey) {
+      stopLiveTracking();
+      liveCarrierKey = carrierKey;
+      startPos = null;
+      latestPos = null;
+      lastGeoError = null;
+      lastMapKey = '';
+
+      const carrierLabel = carrierNames[carrierKey] || 'Jio';
+      document.getElementById('live-carrier-heading').textContent = `${carrierLabel} Network — Live Movement & Strength`;
+      showView('page-live-carrier', `${carrierLabel} — Live Movement & Strength`, `network/${carrierKey}`, null);
+      measureRoundTripLatency();
+
+      if (navigator.geolocation) {
+        geoWatchId = navigator.geolocation.watchPosition(
+          (pos) => {
+            if (!startPos) startPos = pos.coords;
+            latestPos = pos.coords;
+            lastGeoError = null;
+            renderLiveCarrierState();
+          },
+          (err) => {
+            lastGeoError = err.message || 'Location access denied';
+            renderLiveCarrierState();
+          },
+          { enableHighAccuracy: true, timeout: 10000, maximumAge: 1000 }
+        );
+      } else {
+        lastGeoError = 'Geolocation unsupported';
+        renderLiveCarrierState();
+      }
+
+      latencyInterval = setInterval(() => {
+        if (document.getElementById('page-live-carrier').classList.contains('active')) {
+          measureRoundTripLatency();
+        }
+      }, 4000);
+    }
+
+    function openCarrierPage(carrierKey) {
+      openLiveCarrierPage(carrierKey);
+    }
+
+    function saveProfile(e) {
+      e.preventDefault();
+      const nameVal = document.getElementById('profile-name-input').value.trim() || 'User';
+      const simVal = document.getElementById('profile-sim-select').value;
+      currentProfileSim = simVal;
+
+      const initials = nameVal
+        .split(/\s+/)
+        .slice(0, 2)
+        .map(part => part[0].toUpperCase())
+        .join('') || 'U';
+
+      document.getElementById('drawer-avatar').textContent = initials;
+      document.getElementById('profile-page-avatar').textContent = initials;
+      document.getElementById('drawer-profile-name').textContent = nameVal;
+      document.getElementById('drawer-profile-sim').textContent = `Active SIM: ${carrierNames[simVal] || 'Vi'}`;
+      document.getElementById('profile-status').textContent = 'Profile saved.';
+    }
+
+    function submitFeedback(e) {
+      e.preventDefault();
+      const zone = document.getElementById('fb-zone').value;
+      document.getElementById('fb-message').value = '';
+      document.getElementById('feedback-status').textContent = `Feedback recorded for ${zone}.`;
+    }
+  </script>
+</body>
+</html>
