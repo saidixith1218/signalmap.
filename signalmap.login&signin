@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>Glassmorphism Auth & App Flow</title>
+  <title>NEXORA — signalmap.login&signin</title>
   <style>
     * {
       box-sizing: border-box;
@@ -21,13 +21,12 @@
       padding: 20px;
     }
 
-    /* Outer Glass Browser Frame */
     .browser-window {
       width: 100%;
       max-width: 920px;
       min-height: 600px;
       border-radius: 22px;
-      background: rgba(28, 30, 36, 0.45);
+      background: rgba(28, 30, 36, 0.48);
       backdrop-filter: blur(18px);
       -webkit-backdrop-filter: blur(18px);
       border: 1px solid rgba(255, 255, 255, 0.25);
@@ -37,7 +36,6 @@
       overflow: hidden;
     }
 
-    /* Browser Top Toolbar */
     .browser-header {
       height: 46px;
       padding: 0 18px;
@@ -46,7 +44,7 @@
       justify-content: space-between;
       border-bottom: 1px solid rgba(255, 255, 255, 0.12);
       background: rgba(255, 255, 255, 0.04);
-      color: rgba(255, 255, 255, 0.7);
+      color: rgba(255, 255, 255, 0.72);
       font-size: 13px;
     }
 
@@ -73,7 +71,7 @@
     .nav-icons {
       display: flex;
       gap: 10px;
-      opacity: 0.7;
+      opacity: 0.78;
       font-size: 14px;
     }
 
@@ -81,9 +79,9 @@
       background: rgba(255, 255, 255, 0.08);
       border: 1px solid rgba(255, 255, 255, 0.12);
       border-radius: 8px;
-      padding: 4px 48px;
+      padding: 4px 20px;
       font-size: 12px;
-      color: rgba(255, 255, 255, 0.75);
+      color: rgba(255, 255, 255, 0.85);
       display: flex;
       align-items: center;
       gap: 6px;
@@ -92,223 +90,209 @@
     .browser-controls-right {
       display: flex;
       gap: 12px;
-      opacity: 0.7;
+      opacity: 0.75;
     }
 
-    /* Main Content Area inside Browser */
-    .browser-body {
+    .page-content {
       flex: 1;
+      padding: 24px 32px 32px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      background: linear-gradient(
+        180deg,
+        rgba(20, 23, 30, 0.36) 0%,
+        rgba(16, 19, 26, 0.62) 100%
+      );
+    }
+
+    .top-bar {
       display: flex;
       align-items: center;
-      justify-content: center;
-      padding: 40px 20px;
-    }
-
-    /* Inner Frosted Card */
-    .glass-card {
-      width: 100%;
-      max-width: 400px;
-      padding: 36px 32px;
-      border-radius: 20px;
-      background: rgba(35, 38, 45, 0.55);
-      backdrop-filter: blur(22px);
-      -webkit-backdrop-filter: blur(22px);
-      border: 1px solid rgba(255, 255, 255, 0.22);
-      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
-      color: #ffffff;
-      animation: fadeIn 0.3s ease;
-    }
-
-    @keyframes fadeIn {
-      from { opacity: 0; transform: translateY(8px); }
-      to { opacity: 1; transform: translateY(0); }
-    }
-
-    .hidden {
-      display: none !important;
-    }
-
-    .glass-card h1 {
-      font-size: 24px;
-      font-weight: 600;
-      margin-bottom: 6px;
-      letter-spacing: -0.3px;
-    }
-
-    .glass-card p.subtitle {
-      font-size: 13px;
-      color: rgba(255, 255, 255, 0.7);
-      margin-bottom: 24px;
-    }
-
-    /* Social Login Buttons */
-    .social-row {
-      display: grid;
-      grid-template-columns: 1fr 1fr;
+      justify-content: space-between;
       gap: 12px;
-      margin-bottom: 20px;
-    }
-
-    .social-btn {
-      display: flex;
-      align-items: center;
-      justify-content: center;
-      gap: 8px;
-      padding: 10px 12px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.14);
-      border: 1px solid rgba(255, 255, 255, 0.2);
-      color: #fff;
-      font-size: 12.5px;
-      font-weight: 500;
-      cursor: pointer;
-      transition: background 0.2s ease, transform 0.1s ease;
-    }
-
-    .social-btn:hover {
-      background: rgba(255, 255, 255, 0.22);
-    }
-
-    /* Divider */
-    .divider {
-      display: flex;
-      align-items: center;
-      text-align: center;
-      color: rgba(255, 255, 255, 0.55);
-      font-size: 12px;
+      flex-wrap: wrap;
       margin-bottom: 18px;
     }
 
-    .divider::before,
-    .divider::after {
-      content: "";
-      flex: 1;
-      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
-    }
-
-    .divider:not(:empty)::before { margin-right: 12px; }
-    .divider:not(:empty)::after { margin-left: 12px; }
-
-    /* Form Fields */
-    .form-group {
-      margin-bottom: 16px;
-    }
-
-    .form-group label {
-      display: block;
-      font-size: 12.5px;
-      font-weight: 500;
-      margin-bottom: 7px;
-      color: rgba(255, 255, 255, 0.9);
-    }
-
-    .input-wrapper {
-      position: relative;
-      display: flex;
-      align-items: center;
-    }
-
-    .form-group input {
-      width: 100%;
-      padding: 11px 14px;
-      border-radius: 12px;
-      background: rgba(255, 255, 255, 0.08);
-      border: 1px solid rgba(255, 255, 255, 0.25);
-      color: #ffffff;
-      font-size: 13.5px;
-      outline: none;
-      transition: border-color 0.2s, background 0.2s;
-    }
-
-    .form-group input::placeholder {
-      color: rgba(255, 255, 255, 0.45);
-    }
-
-    .form-group input:focus {
-      border-color: rgba(255, 255, 255, 0.6);
-      background: rgba(255, 255, 255, 0.12);
-    }
-
-    .toggle-password {
-      position: absolute;
-      right: 12px;
-      background: none;
-      border: none;
-      color: rgba(255, 255, 255, 0.6);
-      cursor: pointer;
-      display: flex;
-      align-items: center;
-    }
-
-    .forgot-link {
-      display: inline-block;
-      font-size: 12px;
-      color: rgba(255, 255, 255, 0.75);
+    .back-link {
+      color: rgba(255, 255, 255, 0.85);
       text-decoration: none;
-      margin-bottom: 22px;
+      font-size: 13px;
+      padding: 8px 14px;
+      border-radius: 999px;
+      background: rgba(255, 255, 255, 0.09);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      transition: background 0.15s ease;
     }
 
-    .forgot-link:hover {
-      color: #ffffff;
-      text-decoration: underline;
+    .back-link:hover {
+      background: rgba(255, 255, 255, 0.18);
     }
 
-    /* Primary Button */
-    .primary-btn {
+    .page-route-badge {
+      font-size: 12px;
+      color: #bae6fd;
+      background: rgba(186, 230, 253, 0.12);
+      border: 1px solid rgba(186, 230, 253, 0.28);
+      padding: 6px 12px;
+      border-radius: 999px;
+      font-weight: 600;
+    }
+
+    .auth-card {
       width: 100%;
-      padding: 12px;
+      max-width: 470px;
+      margin: 0 auto;
+      padding: 26px;
+      border-radius: 18px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 20px 44px rgba(0, 0, 0, 0.35);
+      color: #ffffff;
+    }
+
+    .auth-header {
+      text-align: center;
+      margin-bottom: 18px;
+    }
+
+    .auth-header h1 {
+      font-size: 22px;
+      font-weight: 800;
+      letter-spacing: 0.02em;
+    }
+
+    .auth-header p {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.72);
+      margin-top: 4px;
+    }
+
+    .mode-tabs {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      background: rgba(0, 0, 0, 0.28);
+      padding: 5px;
       border-radius: 12px;
+      margin-bottom: 18px;
+    }
+
+    .mode-tab {
       border: none;
-      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      background: transparent;
+      color: rgba(255, 255, 255, 0.72);
+      padding: 9px 12px;
+      border-radius: 9px;
+      font-size: 13px;
+      font-weight: 600;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+
+    .mode-tab.active {
+      background: rgba(255, 255, 255, 0.2);
+      color: #ffffff;
+    }
+
+    .field-group {
+      margin-bottom: 14px;
+    }
+
+    .field-group label {
+      display: block;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.82);
+      margin-bottom: 6px;
+      font-weight: 600;
+    }
+
+    .field-group input {
+      width: 100%;
+      padding: 11px 13px;
+      border-radius: 10px;
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      background: rgba(15, 18, 25, 0.65);
       color: #ffffff;
       font-size: 14px;
-      font-weight: 600;
-      cursor: pointer;
-      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
-      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+      outline: none;
+      transition: border-color 0.15s ease;
     }
 
-    .primary-btn:hover {
-      filter: brightness(1.08);
-      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.55);
+    .field-group input:focus {
+      border-color: #7dd3fc;
     }
 
-    /* Switch Link */
-    .switch-text {
-      text-align: center;
-      margin-top: 20px;
-      font-size: 12.5px;
-      color: rgba(255, 255, 255, 0.75);
-    }
-
-    .switch-text a {
-      color: #ffffff;
-      font-weight: 600;
-      text-decoration: none;
-      cursor: pointer;
-    }
-
-    .switch-text a:hover {
-      text-decoration: underline;
-    }
-
-    /* Next Page Container (Expands nicely for upcoming content) */
-    #next-page {
-      max-width: 760px;
+    .submit-btn {
       width: 100%;
+      padding: 12px;
+      border: none;
+      border-radius: 11px;
+      background: linear-gradient(135deg, #38bdf8, #818cf8);
+      color: #090d16;
+      font-size: 14px;
+      font-weight: 800;
+      cursor: pointer;
+      margin-top: 4px;
+      transition: transform 0.15s ease, opacity 0.15s ease;
+    }
+
+    .submit-btn:hover:not(:disabled) {
+      transform: translateY(-1px);
+      opacity: 0.96;
+    }
+
+    .submit-btn:disabled {
+      opacity: 0.6;
+      cursor: not-allowed;
+    }
+
+    .status-box {
+      margin-top: 14px;
+      padding: 12px 14px;
+      border-radius: 11px;
+      font-size: 13px;
+      line-height: 1.45;
+      display: none;
+    }
+
+    .status-box.invalid {
+      display: block;
+      background: rgba(239, 68, 68, 0.18);
+      border: 1px solid rgba(248, 113, 113, 0.55);
+      color: #fecaca;
+    }
+
+    .status-box.valid {
+      display: block;
+      background: rgba(34, 197, 94, 0.18);
+      border: 1px solid rgba(74, 222, 128, 0.55);
+      color: #bbf7d0;
+    }
+
+    .hidden {
+      display: none;
+    }
+
+    .footer-brand {
       text-align: center;
+      margin-top: 18px;
+      font-size: 12px;
+      letter-spacing: 0.22em;
+      text-transform: uppercase;
+      color: rgba(255, 255, 255, 0.6);
+      font-weight: 700;
     }
 
     @media (max-width: 600px) {
       .address-bar { display: none; }
-      .social-row { grid-template-columns: 1fr; }
+      .page-content { padding: 20px 16px 24px; }
     }
   </style>
 </head>
 <body>
-
   <div class="browser-window">
-    <!-- Top Browser Bar -->
     <div class="browser-header">
       <div class="browser-controls-left">
         <div class="traffic-lights">
@@ -317,158 +301,293 @@
           <span class="dot green"></span>
         </div>
         <div class="nav-icons">
-          <span>&#9634;</span>
-          <span style="cursor:pointer;" onclick="goBackToAuth()">&lsaquo;</span>
-          <span>&rsaquo;</span>
+          <a href="index.html" style="color:inherit;text-decoration:none;" title="Back to Page 1">&larr;</a>
+          <span>&rarr;</span>
         </div>
       </div>
 
       <div class="address-bar">
-        <span>&#128274;</span> <span id="url-text">app.example.com/login</span>
+        <span>&#128274;</span>
+        <span>nexora/signalmap.login&amp;signin</span>
       </div>
 
       <div class="browser-controls-right">
-        <span>&#8593;</span>
-        <span>+</span>
-        <span>&#10697;</span>
+        <span>&#10022;</span>
+        <span>&#9776;</span>
       </div>
     </div>
 
-    <!-- Main Body -->
-    <div class="browser-body">
+    <main class="page-content">
+      <div class="top-bar">
+        <a href="index.html" class="back-link">&larr; First Page</a>
+        <span class="page-route-badge">signalmap.login&amp;signin</span>
+      </div>
 
-      <!-- VIEW 1: AUTH CARD (Login / Sign Up) -->
-      <div id="auth-view" class="glass-card">
-        <h1 id="auth-title">Welcome Back!</h1>
-        <p id="auth-subtitle" class="subtitle">Enter your details below to sign in into your account</p>
+      <div class="auth-card">
+        <div class="auth-header">
+          <h1>NEXORA Access</h1>
+          <p>Real full name and live existing email domain required</p>
+        </div>
 
-        <div class="social-row">
-          <button type="button" class="social-btn" onclick="openNextPage('User')">
-            <svg width="16" height="16" viewBox="0 0 24 24">
-              <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
-              <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
-              <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/>
-              <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 19.9 7.4 23 12 23z"/>
-            </svg>
-            Continue Google
+        <div class="mode-tabs" role="tablist">
+          <button type="button" class="mode-tab active" id="tabCreate" role="tab" aria-selected="true">
+            Create Account
           </button>
-
-          <button type="button" class="social-btn" onclick="openNextPage('User')">
-            <svg width="16" height="16" viewBox="0 0 24 24" fill="#1877F2">
-              <circle cx="12" cy="12" r="11" fill="#fff"/>
-              <path d="M15.1 12.8l.4-2.6h-2.5V8.5c0-.7.3-1.4 1.5-1.4h1.1V4.9s-1-.2-2-.2c-2 0-3.3 1.2-3.3 3.4v2H8v2.6h2.3v6.3h2.7v-6.3h2.1z" fill="#1877F2"/>
-            </svg>
-            Continue Facebook
+          <button type="button" class="mode-tab" id="tabSignin" role="tab" aria-selected="false">
+            Sign In
           </button>
         </div>
 
-        <div class="divider">or</div>
-
-        <form id="auth-form" onsubmit="handleAuthSubmit(event)">
-          <!-- Full Name Field (Visible only during Sign Up) -->
-          <div class="form-group hidden" id="name-group">
-            <label for="fullname">Full Name</label>
-            <input type="text" id="fullname" placeholder="Enter your full name" />
+        <form id="authForm" novalidate>
+          <div class="field-group" id="nameGroup">
+            <label for="fullName">Real Full Name</label>
+            <input
+              type="text"
+              id="fullName"
+              placeholder="e.g. Karthik Nair"
+              autocomplete="name"
+            />
           </div>
 
-          <div class="form-group">
-            <label for="email">Email</label>
-            <input type="email" id="email" placeholder="Enter your email" required />
+          <div class="field-group">
+            <label for="emailInput">Existing Email Address</label>
+            <input
+              type="email"
+              id="emailInput"
+              placeholder="e.g. name@gmail.com"
+              autocomplete="email"
+            />
           </div>
 
-          <div class="form-group">
-            <label for="password">Password</label>
-            <div class="input-wrapper">
-              <input type="password" id="password" placeholder="Enter Password" required />
-              <button type="button" class="toggle-password" onclick="togglePass()" aria-label="Toggle password visibility">
-                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
-                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
-                  <circle cx="12" cy="12" r="3"></circle>
-                </svg>
-              </button>
-            </div>
+          <div class="field-group">
+            <label for="passwordInput">Password (min 6 characters)</label>
+            <input
+              type="password"
+              id="passwordInput"
+              placeholder="Enter password"
+              autocomplete="current-password"
+            />
           </div>
 
-          <a href="#" id="forgot-link" class="forgot-link">Forgot Password?</a>
-
-          <button type="submit" id="submit-btn" class="primary-btn">Login</button>
+          <button type="submit" class="submit-btn" id="submitBtn">
+            Verify &amp; Create Account
+          </button>
         </form>
 
-        <p class="switch-text" id="switch-prompt">
-          Don't Have An Account? <a onclick="toggleAuthMode()">Sign Up</a>
-        </p>
+        <div id="statusBox" class="status-box" role="alert" aria-live="polite"></div>
       </div>
 
-      <!-- VIEW 2: NEXT PAGE (Ready for your next instructions) -->
-      <div id="next-page" class="glass-card hidden">
-        <h1 id="welcome-user">Account Ready!</h1>
-        <p class="subtitle">Tell me what you want on this page next, and I will build it right here.</p>
-        <button type="button" class="primary-btn" style="max-width: 180px; margin-top: 10px;" onclick="goBackToAuth()">Log Out</button>
-      </div>
-
-    </div>
+      <div class="footer-brand">NEXORA</div>
+    </main>
   </div>
 
   <script>
-    let isSignUp = false;
+    const ACCOUNTS_KEY = "nexora_verified_accounts_v1";
+    const BLOCKED_DOMAINS = new Set([
+      "example.com", "example.org", "example.net", "test.com", "fake.com",
+      "invalid.com", "localhost", "mailinator.com", "tempmail.com",
+      "10minutemail.com", "guerrillamail.com", "yopmail.com", "throwaway.email",
+      "getnada.com", "dispostable.com"
+    ]);
+    const BLOCKED_NAME_TOKENS = new Set([
+      "test", "testing", "fake", "dummy", "sample", "admin", "user",
+      "guest", "demo", "asdf", "qwerty", "abc", "xyz", "null", "none", "unknown"
+    ]);
 
-    function toggleAuthMode() {
-      isSignUp = !isSignUp;
-      const title = document.getElementById('auth-title');
-      const subtitle = document.getElementById('auth-subtitle');
-      const nameGroup = document.getElementById('name-group');
-      const nameInput = document.getElementById('fullname');
-      const forgotLink = document.getElementById('forgot-link');
-      const submitBtn = document.getElementById('submit-btn');
-      const switchPrompt = document.getElementById('switch-prompt');
-      const urlText = document.getElementById('url-text');
+    let mode = "create";
 
-      if (isSignUp) {
-        title.textContent = 'Create an Account';
-        subtitle.textContent = 'Fill in your profile details below to get started';
-        nameGroup.classList.remove('hidden');
-        nameInput.required = true;
-        forgotLink.classList.add('hidden');
-        submitBtn.textContent = 'Create Account';
-        switchPrompt.innerHTML = 'Already Have An Account? <a onclick="toggleAuthMode()">Login</a>';
-        urlText.textContent = 'app.example.com/signup';
-      } else {
-        title.textContent = 'Welcome Back!';
-        subtitle.textContent = 'Enter your details below to sign in into your account';
-        nameGroup.classList.add('hidden');
-        nameInput.required = false;
-        forgotLink.classList.remove('hidden');
-        submitBtn.textContent = 'Login';
-        switchPrompt.innerHTML = 'Don\'t Have An Account? <a onclick="toggleAuthMode()">Sign Up</a>';
-        urlText.textContent = 'app.example.com/login';
+    const tabCreate = document.getElementById("tabCreate");
+    const tabSignin = document.getElementById("tabSignin");
+    const nameGroup = document.getElementById("nameGroup");
+    const fullNameInput = document.getElementById("fullName");
+    const emailInput = document.getElementById("emailInput");
+    const passwordInput = document.getElementById("passwordInput");
+    const submitBtn = document.getElementById("submitBtn");
+    const statusBox = document.getElementById("statusBox");
+
+    function showStatus(type, message) {
+      statusBox.className = `status-box ${type}`;
+      statusBox.innerHTML = message;
+    }
+
+    function clearStatus() {
+      statusBox.className = "status-box";
+      statusBox.textContent = "";
+    }
+
+    function setMode(nextMode) {
+      mode = nextMode;
+      clearStatus();
+      const isCreate = mode === "create";
+      tabCreate.classList.toggle("active", isCreate);
+      tabSignin.classList.toggle("active", !isCreate);
+      tabCreate.setAttribute("aria-selected", String(isCreate));
+      tabSignin.setAttribute("aria-selected", String(!isCreate));
+      nameGroup.classList.toggle("hidden", !isCreate);
+      passwordInput.setAttribute("autocomplete", isCreate ? "new-password" : "current-password");
+      submitBtn.textContent = isCreate ? "Verify & Create Account" : "Verify & Sign In";
+    }
+
+    tabCreate.addEventListener("click", () => setMode("create"));
+    tabSignin.addEventListener("click", () => setMode("signin"));
+
+    function validateRealName(rawName) {
+      const cleaned = rawName.trim().replace(/\s+/g, " ");
+      if (!cleaned) {
+        return { ok: false, reason: "Invalid: Full name is required." };
+      }
+      if (cleaned.length < 3 || cleaned.length > 60) {
+        return { ok: false, reason: "Invalid: Enter a real full name (3 to 60 characters)." };
+      }
+      if (!/^[A-Za-z]+(?:[ .'-][A-Za-z]+)+$/.test(cleaned)) {
+        return { ok: false, reason: "Invalid: Enter your real first and last name using letters only." };
+      }
+      if (/(.)\1{2,}/i.test(cleaned)) {
+        return { ok: false, reason: "Invalid: Name contains unnatural repeated characters." };
+      }
+
+      const parts = cleaned.toLowerCase().split(/[\s.'-]+/).filter(Boolean);
+      if (parts.length < 2 || parts.some((p) => p.length < 2 || BLOCKED_NAME_TOKENS.has(p))) {
+        return { ok: false, reason: "Invalid: Placeholder or incomplete name is not allowed." };
+      }
+
+      return { ok: true, value: cleaned };
+    }
+
+    async function verifyExistingEmail(rawEmail) {
+      const email = rawEmail.trim().toLowerCase();
+      if (!email) {
+        return { ok: false, reason: "Invalid: Email address is required." };
+      }
+
+      const match = email.match(/^([a-z0-9.!#$%&'*+/=?^_`{|}~-]+)@([a-z0-9-]+(?:\.[a-z0-9-]+)+)$/i);
+      if (!match) {
+        return { ok: false, reason: "Invalid: Enter a properly formatted email address." };
+      }
+
+      const localPart = match[1];
+      const domain = match[2].toLowerCase();
+      const tld = domain.split(".").pop();
+
+      if (localPart.length < 2 || localPart.startsWith(".") || localPart.endsWith(".") || localPart.includes("..")) {
+        return { ok: false, reason: "Invalid: Email username format is invalid." };
+      }
+      if (!tld || tld.length < 2 || !/^[a-z]+$/.test(tld)) {
+        return { ok: false, reason: "Invalid: Email domain extension is invalid." };
+      }
+      if (BLOCKED_DOMAINS.has(domain)) {
+        return { ok: false, reason: `Invalid: "${domain}" is not an accepted real email provider.` };
+      }
+
+      try {
+        const mxRes = await fetch(
+          `https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=MX`,
+          { cache: "no-store" }
+        );
+        if (mxRes.ok) {
+          const mxData = await mxRes.json();
+          if (Array.isArray(mxData.Answer) && mxData.Answer.length > 0) {
+            return { ok: true, email, domain, method: "DNS MX verified" };
+          }
+        }
+
+        const aRes = await fetch(
+          `https://dns.google/resolve?name=${encodeURIComponent(domain)}&type=A`,
+          { cache: "no-store" }
+        );
+        if (aRes.ok) {
+          const aData = await aRes.json();
+          if (Array.isArray(aData.Answer) && aData.Answer.length > 0) {
+            return { ok: true, email, domain, method: "DNS A verified" };
+          }
+        }
+
+        return {
+          ok: false,
+          reason: `Invalid: The domain "${domain}" does not exist or cannot receive emails.`
+        };
+      } catch {
+        return {
+          ok: false,
+          reason: "Invalid: Unable to verify email domain right now. Check your internet connection and retry."
+        };
       }
     }
 
-    function handleAuthSubmit(e) {
+    function loadAccounts() {
+      try {
+        return JSON.parse(localStorage.getItem(ACCOUNTS_KEY) || "{}");
+      } catch {
+        return {};
+      }
+    }
+
+    function saveAccounts(accounts) {
+      localStorage.setItem(ACCOUNTS_KEY, JSON.stringify(accounts));
+    }
+
+    document.getElementById("authForm").addEventListener("submit", async (e) => {
       e.preventDefault();
-      const name = document.getElementById('fullname').value.trim();
-      const email = document.getElementById('email').value.trim();
-      const displayName = name || email.split('@')[0] || 'User';
-      openNextPage(displayName);
-    }
+      clearStatus();
 
-    function openNextPage(userName) {
-      document.getElementById('auth-view').classList.add('hidden');
-      document.getElementById('next-page').classList.remove('hidden');
-      document.getElementById('welcome-user').textContent = `Welcome, ${userName}!`;
-      document.getElementById('url-text').textContent = 'app.example.com/dashboard';
-    }
+      const emailCheck = await verifyExistingEmail(emailInput.value);
+      if (!emailCheck.ok) {
+        showStatus("invalid", `<strong>Invalid</strong> — ${emailCheck.reason}`);
+        return;
+      }
 
-    function goBackToAuth() {
-      document.getElementById('next-page').classList.add('hidden');
-      document.getElementById('auth-view').classList.remove('hidden');
-      document.getElementById('url-text').textContent = isSignUp ? 'app.example.com/signup' : 'app.example.com/login';
-    }
+      const password = passwordInput.value;
+      if (password.length < 6) {
+        showStatus("invalid", "<strong>Invalid</strong> — Password must be at least 6 characters long.");
+        return;
+      }
 
-    function togglePass() {
-      const input = document.getElementById('password');
-      input.type = input.type === 'password' ? 'text' : 'password';
-    }
+      const accounts = loadAccounts();
+
+      if (mode === "create") {
+        const nameCheck = validateRealName(fullNameInput.value);
+        if (!nameCheck.ok) {
+          showStatus("invalid", `<strong>Invalid</strong> — ${nameCheck.reason}`);
+          return;
+        }
+
+        if (accounts[emailCheck.email]) {
+          showStatus("invalid", "<strong>Invalid</strong> — An account with this email already exists. Switch to Sign In.");
+          return;
+        }
+
+        accounts[emailCheck.email] = {
+          name: nameCheck.value,
+          email: emailCheck.email,
+          password,
+          verifiedAt: new Date().toISOString()
+        };
+        saveAccounts(accounts);
+
+        showStatus(
+          "valid",
+          `<strong>Account Created</strong> — Verified <strong>${nameCheck.value}</strong> (${emailCheck.email} • ${emailCheck.method}).`
+        );
+      } else {
+        const existing = accounts[emailCheck.email];
+        if (!existing) {
+          showStatus(
+            "invalid",
+            `<strong>Invalid</strong> — No registered profile found for <strong>${emailCheck.email}</strong>. Create an account first with a real name and email.`
+          );
+          return;
+        }
+        if (existing.password !== password) {
+          showStatus("invalid", "<strong>Invalid</strong> — Incorrect password for this email address.");
+          return;
+        }
+
+        showStatus(
+          "valid",
+          `<strong>Signed In</strong> — Welcome back, <strong>${existing.name}</strong> (${emailCheck.email} • ${emailCheck.method}).`
+        );
+      }
+    });
   </script>
 </body>
 </html>
