@@ -119,7 +119,64 @@ reports.slice().reverse().forEach(report => {
 });
 
 }
+// INTERACTIVE CAMPUS MAP
 
+function initializeMap() {
+
+const mapElement = document.getElementById("campusMap");
+
+if (!mapElement || typeof L === "undefined") {
+    return;
+}
+
+const map = L.map("campusMap").setView([15.1394, 76.9214], 16);
+
+L.tileLayer("https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png", {
+    attribution: "&copy; OpenStreetMap contributors"
+}).addTo(map);
+
+const locations = [
+    {
+        name: "College Main Building",
+        lat: 15.1394,
+        lng: 76.9214,
+        signal: "Good",
+        color: "green"
+    },
+    {
+        name: "College Library",
+        lat: 15.1400,
+        lng: 76.9220,
+        signal: "Moderate",
+        color: "orange"
+    },
+    {
+        name: "College Hostel",
+        lat: 15.1385,
+        lng: 76.9230,
+        signal: "Poor",
+        color: "red"
+    }
+];
+
+locations.forEach(location => {
+
+    L.circleMarker([location.lat, location.lng], {
+        radius: 10,
+        color: location.color,
+        fillColor: location.color,
+        fillOpacity: 0.8
+    })
+    .addTo(map)
+    .bindPopup(
+        `<b>${location.name}</b><br>Sample signal: ${location.signal}`
+    );
+
+});
+
+}
+
+window.addEventListener("load", initializeMap);
 // LOAD DATA WHEN WEBSITE OPENS
 
 window.onload = function() {
