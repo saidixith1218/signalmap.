@@ -1,4 +1,3 @@
-Here is the complete second-page code (signalmap.login&signin.html) with the new-page redirect added after Create Account and Sign In succeed, while keeping the Invalid check on non-existent emails, fake domains, or invalid names.
 <!DOCTYPE html>
 <html lang="en">
 <head>
@@ -611,5 +610,3 @@ Here is the complete second-page code (signalmap.login&signin.html) with the new
   </script>
 </body>
 </html>
-
-Just update const NEW_PAGE_URL = "newpage.html"; on line 253 to match your third page's exact filename in your GitHub repository.
