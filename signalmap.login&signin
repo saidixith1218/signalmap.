@@ -1,0 +1,474 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Glassmorphism Auth & App Flow</title>
+  <style>
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif;
+    }
+
+    body {
+      min-height: 100vh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      background: url('https://images.unsplash.com/photo-1618773928121-c32242e63f39?auto=format&fit=crop&w=1920&q=80') center/cover no-repeat;
+      padding: 20px;
+    }
+
+    /* Outer Glass Browser Frame */
+    .browser-window {
+      width: 100%;
+      max-width: 920px;
+      min-height: 600px;
+      border-radius: 22px;
+      background: rgba(28, 30, 36, 0.45);
+      backdrop-filter: blur(18px);
+      -webkit-backdrop-filter: blur(18px);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      box-shadow: 0 30px 60px rgba(0, 0, 0, 0.45);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Browser Top Toolbar */
+    .browser-header {
+      height: 46px;
+      padding: 0 18px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.12);
+      background: rgba(255, 255, 255, 0.04);
+      color: rgba(255, 255, 255, 0.7);
+      font-size: 13px;
+    }
+
+    .browser-controls-left {
+      display: flex;
+      align-items: center;
+      gap: 14px;
+    }
+
+    .traffic-lights {
+      display: flex;
+      gap: 7px;
+    }
+
+    .dot {
+      width: 11px;
+      height: 11px;
+      border-radius: 50%;
+    }
+    .dot.red { background: #ff5f56; }
+    .dot.yellow { background: #ffbd2e; }
+    .dot.green { background: #27c93f; }
+
+    .nav-icons {
+      display: flex;
+      gap: 10px;
+      opacity: 0.7;
+      font-size: 14px;
+    }
+
+    .address-bar {
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.12);
+      border-radius: 8px;
+      padding: 4px 48px;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.75);
+      display: flex;
+      align-items: center;
+      gap: 6px;
+    }
+
+    .browser-controls-right {
+      display: flex;
+      gap: 12px;
+      opacity: 0.7;
+    }
+
+    /* Main Content Area inside Browser */
+    .browser-body {
+      flex: 1;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 40px 20px;
+    }
+
+    /* Inner Frosted Card */
+    .glass-card {
+      width: 100%;
+      max-width: 400px;
+      padding: 36px 32px;
+      border-radius: 20px;
+      background: rgba(35, 38, 45, 0.55);
+      backdrop-filter: blur(22px);
+      -webkit-backdrop-filter: blur(22px);
+      border: 1px solid rgba(255, 255, 255, 0.22);
+      box-shadow: 0 20px 40px rgba(0, 0, 0, 0.35);
+      color: #ffffff;
+      animation: fadeIn 0.3s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(8px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    .hidden {
+      display: none !important;
+    }
+
+    .glass-card h1 {
+      font-size: 24px;
+      font-weight: 600;
+      margin-bottom: 6px;
+      letter-spacing: -0.3px;
+    }
+
+    .glass-card p.subtitle {
+      font-size: 13px;
+      color: rgba(255, 255, 255, 0.7);
+      margin-bottom: 24px;
+    }
+
+    /* Social Login Buttons */
+    .social-row {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 12px;
+      margin-bottom: 20px;
+    }
+
+    .social-btn {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      gap: 8px;
+      padding: 10px 12px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.14);
+      border: 1px solid rgba(255, 255, 255, 0.2);
+      color: #fff;
+      font-size: 12.5px;
+      font-weight: 500;
+      cursor: pointer;
+      transition: background 0.2s ease, transform 0.1s ease;
+    }
+
+    .social-btn:hover {
+      background: rgba(255, 255, 255, 0.22);
+    }
+
+    /* Divider */
+    .divider {
+      display: flex;
+      align-items: center;
+      text-align: center;
+      color: rgba(255, 255, 255, 0.55);
+      font-size: 12px;
+      margin-bottom: 18px;
+    }
+
+    .divider::before,
+    .divider::after {
+      content: "";
+      flex: 1;
+      border-bottom: 1px solid rgba(255, 255, 255, 0.18);
+    }
+
+    .divider:not(:empty)::before { margin-right: 12px; }
+    .divider:not(:empty)::after { margin-left: 12px; }
+
+    /* Form Fields */
+    .form-group {
+      margin-bottom: 16px;
+    }
+
+    .form-group label {
+      display: block;
+      font-size: 12.5px;
+      font-weight: 500;
+      margin-bottom: 7px;
+      color: rgba(255, 255, 255, 0.9);
+    }
+
+    .input-wrapper {
+      position: relative;
+      display: flex;
+      align-items: center;
+    }
+
+    .form-group input {
+      width: 100%;
+      padding: 11px 14px;
+      border-radius: 12px;
+      background: rgba(255, 255, 255, 0.08);
+      border: 1px solid rgba(255, 255, 255, 0.25);
+      color: #ffffff;
+      font-size: 13.5px;
+      outline: none;
+      transition: border-color 0.2s, background 0.2s;
+    }
+
+    .form-group input::placeholder {
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    .form-group input:focus {
+      border-color: rgba(255, 255, 255, 0.6);
+      background: rgba(255, 255, 255, 0.12);
+    }
+
+    .toggle-password {
+      position: absolute;
+      right: 12px;
+      background: none;
+      border: none;
+      color: rgba(255, 255, 255, 0.6);
+      cursor: pointer;
+      display: flex;
+      align-items: center;
+    }
+
+    .forgot-link {
+      display: inline-block;
+      font-size: 12px;
+      color: rgba(255, 255, 255, 0.75);
+      text-decoration: none;
+      margin-bottom: 22px;
+    }
+
+    .forgot-link:hover {
+      color: #ffffff;
+      text-decoration: underline;
+    }
+
+    /* Primary Button */
+    .primary-btn {
+      width: 100%;
+      padding: 12px;
+      border-radius: 12px;
+      border: none;
+      background: linear-gradient(135deg, #3b82f6, #2563eb);
+      color: #ffffff;
+      font-size: 14px;
+      font-weight: 600;
+      cursor: pointer;
+      box-shadow: 0 8px 20px rgba(37, 99, 235, 0.4);
+      transition: transform 0.15s ease, box-shadow 0.2s ease, filter 0.2s ease;
+    }
+
+    .primary-btn:hover {
+      filter: brightness(1.08);
+      box-shadow: 0 10px 24px rgba(37, 99, 235, 0.55);
+    }
+
+    /* Switch Link */
+    .switch-text {
+      text-align: center;
+      margin-top: 20px;
+      font-size: 12.5px;
+      color: rgba(255, 255, 255, 0.75);
+    }
+
+    .switch-text a {
+      color: #ffffff;
+      font-weight: 600;
+      text-decoration: none;
+      cursor: pointer;
+    }
+
+    .switch-text a:hover {
+      text-decoration: underline;
+    }
+
+    /* Next Page Container (Expands nicely for upcoming content) */
+    #next-page {
+      max-width: 760px;
+      width: 100%;
+      text-align: center;
+    }
+
+    @media (max-width: 600px) {
+      .address-bar { display: none; }
+      .social-row { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+
+  <div class="browser-window">
+    <!-- Top Browser Bar -->
+    <div class="browser-header">
+      <div class="browser-controls-left">
+        <div class="traffic-lights">
+          <span class="dot red"></span>
+          <span class="dot yellow"></span>
+          <span class="dot green"></span>
+        </div>
+        <div class="nav-icons">
+          <span>&#9634;</span>
+          <span style="cursor:pointer;" onclick="goBackToAuth()">&lsaquo;</span>
+          <span>&rsaquo;</span>
+        </div>
+      </div>
+
+      <div class="address-bar">
+        <span>&#128274;</span> <span id="url-text">app.example.com/login</span>
+      </div>
+
+      <div class="browser-controls-right">
+        <span>&#8593;</span>
+        <span>+</span>
+        <span>&#10697;</span>
+      </div>
+    </div>
+
+    <!-- Main Body -->
+    <div class="browser-body">
+
+      <!-- VIEW 1: AUTH CARD (Login / Sign Up) -->
+      <div id="auth-view" class="glass-card">
+        <h1 id="auth-title">Welcome Back!</h1>
+        <p id="auth-subtitle" class="subtitle">Enter your details below to sign in into your account</p>
+
+        <div class="social-row">
+          <button type="button" class="social-btn" onclick="openNextPage('User')">
+            <svg width="16" height="16" viewBox="0 0 24 24">
+              <path fill="#EA4335" d="M12 5c1.6 0 3 .6 4.1 1.6l3.1-3.1C17.3 1.7 14.8 1 12 1 7.4 1 3.5 3.6 1.6 7.4l3.7 2.8C6.2 7.2 8.9 5 12 5z"/>
+              <path fill="#4285F4" d="M23.5 12.3c0-.8-.1-1.6-.2-2.3H12v4.5h6.5c-.3 1.5-1.1 2.8-2.4 3.6l3.7 2.9c2.2-2 3.7-5 3.7-8.7z"/>
+              <path fill="#FBBC05" d="M5.3 14.8c-.2-.7-.4-1.5-.4-2.3s.2-1.6.4-2.3L1.6 7.4C.6 9.4 0 11.6 0 14s.6 4.6 1.6 6.6l3.7-2.8z"/>
+              <path fill="#34A853" d="M12 23c3.2 0 6-1.1 8-3l-3.7-2.9c-1.1.7-2.5 1.2-4.3 1.2-3.1 0-5.8-2.1-6.7-5l-3.7 2.8C3.5 19.9 7.4 23 12 23z"/>
+            </svg>
+            Continue Google
+          </button>
+
+          <button type="button" class="social-btn" onclick="openNextPage('User')">
+            <svg width="16" height="16" viewBox="0 0 24 24" fill="#1877F2">
+              <circle cx="12" cy="12" r="11" fill="#fff"/>
+              <path d="M15.1 12.8l.4-2.6h-2.5V8.5c0-.7.3-1.4 1.5-1.4h1.1V4.9s-1-.2-2-.2c-2 0-3.3 1.2-3.3 3.4v2H8v2.6h2.3v6.3h2.7v-6.3h2.1z" fill="#1877F2"/>
+            </svg>
+            Continue Facebook
+          </button>
+        </div>
+
+        <div class="divider">or</div>
+
+        <form id="auth-form" onsubmit="handleAuthSubmit(event)">
+          <!-- Full Name Field (Visible only during Sign Up) -->
+          <div class="form-group hidden" id="name-group">
+            <label for="fullname">Full Name</label>
+            <input type="text" id="fullname" placeholder="Enter your full name" />
+          </div>
+
+          <div class="form-group">
+            <label for="email">Email</label>
+            <input type="email" id="email" placeholder="Enter your email" required />
+          </div>
+
+          <div class="form-group">
+            <label for="password">Password</label>
+            <div class="input-wrapper">
+              <input type="password" id="password" placeholder="Enter Password" required />
+              <button type="button" class="toggle-password" onclick="togglePass()" aria-label="Toggle password visibility">
+                <svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2">
+                  <path d="M1 12s4-8 11-8 11 8 11 8-4 8-11 8-11-8-11-8z"></path>
+                  <circle cx="12" cy="12" r="3"></circle>
+                </svg>
+              </button>
+            </div>
+          </div>
+
+          <a href="#" id="forgot-link" class="forgot-link">Forgot Password?</a>
+
+          <button type="submit" id="submit-btn" class="primary-btn">Login</button>
+        </form>
+
+        <p class="switch-text" id="switch-prompt">
+          Don't Have An Account? <a onclick="toggleAuthMode()">Sign Up</a>
+        </p>
+      </div>
+
+      <!-- VIEW 2: NEXT PAGE (Ready for your next instructions) -->
+      <div id="next-page" class="glass-card hidden">
+        <h1 id="welcome-user">Account Ready!</h1>
+        <p class="subtitle">Tell me what you want on this page next, and I will build it right here.</p>
+        <button type="button" class="primary-btn" style="max-width: 180px; margin-top: 10px;" onclick="goBackToAuth()">Log Out</button>
+      </div>
+
+    </div>
+  </div>
+
+  <script>
+    let isSignUp = false;
+
+    function toggleAuthMode() {
+      isSignUp = !isSignUp;
+      const title = document.getElementById('auth-title');
+      const subtitle = document.getElementById('auth-subtitle');
+      const nameGroup = document.getElementById('name-group');
+      const nameInput = document.getElementById('fullname');
+      const forgotLink = document.getElementById('forgot-link');
+      const submitBtn = document.getElementById('submit-btn');
+      const switchPrompt = document.getElementById('switch-prompt');
+      const urlText = document.getElementById('url-text');
+
+      if (isSignUp) {
+        title.textContent = 'Create an Account';
+        subtitle.textContent = 'Fill in your profile details below to get started';
+        nameGroup.classList.remove('hidden');
+        nameInput.required = true;
+        forgotLink.classList.add('hidden');
+        submitBtn.textContent = 'Create Account';
+        switchPrompt.innerHTML = 'Already Have An Account? <a onclick="toggleAuthMode()">Login</a>';
+        urlText.textContent = 'app.example.com/signup';
+      } else {
+        title.textContent = 'Welcome Back!';
+        subtitle.textContent = 'Enter your details below to sign in into your account';
+        nameGroup.classList.add('hidden');
+        nameInput.required = false;
+        forgotLink.classList.remove('hidden');
+        submitBtn.textContent = 'Login';
+        switchPrompt.innerHTML = 'Don\'t Have An Account? <a onclick="toggleAuthMode()">Sign Up</a>';
+        urlText.textContent = 'app.example.com/login';
+      }
+    }
+
+    function handleAuthSubmit(e) {
+      e.preventDefault();
+      const name = document.getElementById('fullname').value.trim();
+      const email = document.getElementById('email').value.trim();
+      const displayName = name || email.split('@')[0] || 'User';
+      openNextPage(displayName);
+    }
+
+    function openNextPage(userName) {
+      document.getElementById('auth-view').classList.add('hidden');
+      document.getElementById('next-page').classList.remove('hidden');
+      document.getElementById('welcome-user').textContent = `Welcome, ${userName}!`;
+      document.getElementById('url-text').textContent = 'app.example.com/dashboard';
+    }
+
+    function goBackToAuth() {
+      document.getElementById('next-page').classList.add('hidden');
+      document.getElementById('auth-view').classList.remove('hidden');
+      document.getElementById('url-text').textContent = isSignUp ? 'app.example.com/signup' : 'app.example.com/login';
+    }
+
+    function togglePass() {
+      const input = document.getElementById('password');
+      input.type = input.type === 'password' ? 'text' : 'password';
+    }
+  </script>
+</body>
+</html>
