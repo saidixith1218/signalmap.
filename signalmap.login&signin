@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0" />
-  <title>NEXORA — signalmap.login&signin</title>
+  <title>NEXORA — signalmap.login&amp;signin</title>
   <style>
     * {
       box-sizing: border-box;
@@ -383,7 +383,7 @@
 
   <script>
     const ACCOUNTS_KEY = "nexora_verified_accounts_v1";
-    const NEW_PAGE_URL = "newpage.html"; // Change to your 3rd page filename in the same GitHub folder
+    const NEW_PAGE_URL = "signalmap.home"; // Matches your main page filename (use "signalmap.home.html" if named with .html)
 
     const BLOCKED_DOMAINS = new Set([
       "example.com", "example.org", "example.net", "test.com", "fake.com",
@@ -580,7 +580,7 @@
 
           showStatus(
             "valid",
-            `<strong>Account Created</strong> — Verified <strong>${nameCheck.value}</strong> (${emailCheck.email} • ${emailCheck.method}). Opening new page...`
+            `<strong>Account Created</strong> — Verified <strong>${nameCheck.value}</strong> (${emailCheck.email} • ${emailCheck.method}). Opening ${NEW_PAGE_URL}...`
           );
           openNewPage(nameCheck.value, emailCheck.email);
         } else {
@@ -599,7 +599,7 @@
 
           showStatus(
             "valid",
-            `<strong>Signed In</strong> — Welcome back, <strong>${existing.name}</strong> (${emailCheck.email} • ${emailCheck.method}). Opening new page...`
+            `<strong>Signed In</strong> — Welcome back, <strong>${existing.name}</strong> (${emailCheck.email} • ${emailCheck.method}). Opening ${NEW_PAGE_URL}...`
           );
           openNewPage(existing.name, emailCheck.email);
         }
